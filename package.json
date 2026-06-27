@@ -1,0 +1,13 @@
+{
+    "name": "testmuai-playwright-tests",
+    "version": "1.0.0",
+    "description": "Playwright tests for TestMu AI Selenium Playground scenarios",
+    "scripts": {
+        "test": "playwright test",
+        "test:headed": "playwright test --headed",
+        "test:chrome": "playwright test --project=chrome --headed"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.37.0"
+    }
+}
