@@ -1,0 +1,41 @@
+const { chromium } = require('playwright');
+(async() => {
+    const browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    await page.goto('https://www.testmuai.com/selenium-playground/');
+    await page.click('text=Input Form Submit');
+    await page.waitForURL(/input-form-submit/);
+    console.log('page loaded');
+    await page.click('text=Submit');
+    await page.waitForTimeout(1000);
+    const invalid = await page.evaluate(() => {
+        const form = document.querySelector('form#seleniumform');
+        if (!form) return null;
+        const inv = form.querySelector(':invalid');
+        return inv ? { tag: inv.tagName, id: inv.id, name: inv.name, outer: inv.outerHTML.slice(0, 200) } : null;
+    });
+    console.log('first invalid', invalid);
+    await page.locator('form#seleniumform input#name:visible').fill('Vaishnavi');
+    await page.locator('form#seleniumform input#inputEmail4:visible').fill('vlawand@deloitte.com');
+    await page.locator('form#seleniumform input#inputPassword4').fill('Password123');
+    await page.locator('form#seleniumform input#company').fill('ACME Corp');
+    await page.locator('form#seleniumform input#websitename').fill('https://example.com');
+    await page.locator('form#seleniumform input#inputCity').fill('Mumbai');
+    await page.locator('form#seleniumform input#inputAddress1').fill('123 Main St');
+    await page.locator('form#seleniumform input#inputAddress2').fill('Apt 101');
+    await page.locator('form#seleniumform input#inputState').fill('MH');
+    await page.locator('form#seleniumform input#inputZip').fill('400001');
+    const countrySelect = page.locator('select[name="country"]:visible');
+    console.log('country count', await countrySelect.count());
+    console.log('country visible', await countrySelect.first().isVisible());
+    await countrySelect.first().selectOption({ label: 'United States' });
+    console.log('selected value', await countrySelect.first().inputValue());
+    await page.locator('button:has-text("Submit"):visible').click();
+    await page.waitForTimeout(3000);
+    const success = await page.evaluate(() => {
+        const el = document.querySelector('p.success-msg');
+        return el ? { text: el.innerText, visible: el.offsetParent !== null && window.getComputedStyle(el).display !== 'none' && window.getComputedStyle(el).visibility !== 'hidden', outer: el.outerHTML } : null;
+    });
+    console.log('success', success);
+    await browser.close();
+})();
